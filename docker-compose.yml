@@ -1,0 +1,159 @@
+version: '3'
+services:
+
+### MySQL ###
+  mysql:
+    restart: always
+    container_name: mysql-service
+    image: mysql/mysql-server:5.7
+    restart: always
+    environment:
+      MYSQL_ROOT_HOST: localhost
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_USER: test
+      MYSQL_PASSWORD: password
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./docker/mysql/docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d
+      - ./docker/mysql/etc/mysql/conf.d/conf.d:/etc/mysql/conf.d
+      - ./docker/mysql/var/log/mysql:/var/log/mysql
+
+### MongoDB ###
+  mongo:
+    container_name: mongo-service
+    image: mongo:3.6-stretch
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: test
+      MONGO_INITDB_ROOT_PASSWORD: password
+    ports:
+      - 27017:27017
+    volumes:
+      - ./docker/mongo/data/db:/data/db
+      - ./docker/mongo/data/configdb:/data/configdb
+
+### Redis ###
+  redis:
+    container_name: redis-service
+    image: redis:4.0-alpine
+    ports: 
+      - 6379:6379
+    command: redis-server --appendonly yes --requirepass foobared
+    volumes:
+       - ./docker/redis:/data
+
+### RabbitMQ ###
+  rabbitmq:
+    container_name: rabbitmq-service
+    image: rabbitmq:3.7-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: test
+      RABBITMQ_DEFAULT_PASS: password
+    ports: 
+      -  15672:15672
+      -  5672:5672
+#    volumes:
+#      -  ./docker/rabbitmq/etc/rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins
+
+### social-server ###
+#  social-server:
+#    container_name: social-server
+#    image: hexaforce/social-server:latest
+#    volumes:
+#      - ./docker/social-server/tmp:/tmp
+#    ports:
+#      - 8080:8080
+#    depends_on:
+#      - mysql
+#      - mongo
+#      - redis
+#      - rabbitmq
+#  social-client:
+#    container_name: social-client
+#    image: hexaforce/social-client:latest
+#    volumes:
+#      - ./docker/social-client/tmp:/tmp
+#    ports:
+#      - 3000:3000
+#    depends_on:
+#      - social-server
+
+### polls-server ###
+#  polls-server:
+#    container_name: polls-server
+#    image: hexaforce/polls-server:latest
+#    volumes:
+#      - ./docker/polls-server/tmp:/tmp
+#    ports:
+#      - 808:8080
+#    depends_on:
+#      - mysql
+#      - mongo
+#      - redis
+#      - rabbitmq
+
+### petclinic-server ###
+#  petclinic-server:
+#    container_name: petclinic-server
+#    image: hexaforce/petclinic-server:latest
+#    volumes:
+#      - ./docker/petclinic-server/tmp:/tmp
+#    ports:
+#      - 8080:8080
+#    depends_on:
+#      - mysql
+#      - mongo
+#      - redis
+#      - rabbitmq
+
+### websocket-service ###
+#  websocket:
+#    container_name: websocket-service
+#    image: hexaforce/websocket:latest
+#    volumes:
+#      - ./docker/websocket/tmp:/tmp
+#    ports:
+#      - 8080:8080
+#    depends_on:
+#      - mysql
+#      - mongo
+#      - redis
+#      - rabbitmq
+
+### spring-reactjs-polls ###
+#  spring-reactjs-polls:
+#    container_name: reactjs-polls
+#    restart: always
+#    build: ./spring-reactjs-polls
+#    working_dir: /spring-reactjs-polls
+#    volumes:
+#      - ./spring-reactjs-polls:/spring-reactjs-polls
+#      - ~/.m2:/root/.m2
+#    ports:
+#      - 5000:5000
+#    depends_on:
+#      - mysql
+#      - mongo
+#      - redis
+#      - rabbitmq
+#    command: mvn clean spring-boot:run -DskipTests=true -Dspring-boot.run.profiles=docker
+
+### spring-reactjs-social ###
+#  spring-reactjs-social:
+#    container_name: reactjs-social
+#    restart: always
+#    build: ./spring-reactjs-social
+#    working_dir: /spring-reactjs-social
+#    volumes:
+#      - ./spring-reactjs-social:/spring-reactjs-social
+#      - ~/.m2:/root/.m2
+#    ports:
+#      - 8080:8080
+#    depends_on:
+#      - mysql
+#      - mongo
+#      - redis
+#      - rabbitmq
+#    command: mvn clean spring-boot:run -DskipTests=true -Dspring-boot.run.profiles=docker
+    
